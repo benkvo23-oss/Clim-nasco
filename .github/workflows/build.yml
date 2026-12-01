@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,7 +21,16 @@ jobs:
           gradle-version: '8.7'
       - name: Construire
         run: gradle assembleRelease --no-daemon
+      - name: Renommer
+        run: cp app/build/outputs/apk/release/*.apk MesClims.apk
       - uses: actions/upload-artifact@v4
         with:
           name: MesClims-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: MesClims.apk
+      - name: Publier le lien de téléchargement
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Mes Clims ${{ github.run_number }}
+          files: MesClims.apk
+          make_latest: true
