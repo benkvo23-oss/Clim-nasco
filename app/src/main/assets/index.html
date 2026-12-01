@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mes Clims</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--card2:#1a2540;--line:#253252;--txt:#e8eefc;--mut:#8a98b8;--cool:#4cc3ff;--heat:#ff8a4c;--ok:#3ddc97;--off:#ff5d6c;--acc:#4cc3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 8px}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.3px}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}
+.icon-btn{background:var(--card);border:1px solid var(--line);color:var(--txt);width:42px;height:42px;border-radius:12px;font-size:20px;display:grid;place-items:center;cursor:pointer}
+.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 16px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:left;color:var(--txt);cursor:pointer;position:relative}
+.room.sel{border-color:var(--acc);background:var(--card2)}
+.room .n{font-weight:600;font-size:14px}
+.room .s{font-size:12px;color:var(--mut);margin-top:4px}
+.room .dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.room .dot.on{background:var(--ok)}.room .dot.err{background:var(--off)}
+.panel{margin:10px 16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top .t{font-size:17px;font-weight:600}
+.conn{font-size:12px;color:var(--mut)}
+.dial{position:relative;width:230px;height:230px;margin:14px auto 6px}
+.dial svg{width:100%;height:100%;transform:rotate(135deg)}
+.dial .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dial .deg{font-size:64px;font-weight:300;line-height:1}
+.dial .deg small{font-size:24px;vertical-align:top}
+.dial .lbl{color:var(--mut);font-size:13px;margin-top:6px}
+.tempctl{display:flex;justify-content:center;gap:28px;margin-top:-6px}
+.round{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:28px;cursor:pointer}
+.power{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;padding:15px;border-radius:16px;border:none;font-size:16px;font-weight:600;cursor:pointer;background:var(--card2);color:var(--mut)}
+.power.on{background:var(--acc);color:#06121f}
+.sec{margin-top:18px}
+.sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 8px;font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 4px;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chip i{font-style:normal;font-size:18px}
+.chip.sel{border-color:var(--acc);background:rgba(76,195,255,.15)}
+.toggles{display:grid;gap:8px}
+.tg{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tg .l{display:flex;gap:10px;align-items:center;font-size:15px}
+.tg .l small{display:block;color:var(--mut);font-size:12px}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;cursor:pointer;border:none;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .18s}
+.sw.on{background:var(--acc)}.sw.on::after{left:23px}
+.dis{opacity:.45;pointer-events:none}
+.alloff{display:block;margin:6px 16px 0;width:calc(100% - 32px);padding:14px;border-radius:16px;background:transparent;border:1px solid var(--off);color:var(--off);font-size:15px;font-weight:600;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:#fff;color:#0b1220;padding:11px 16px;border-radius:12px;font-size:14px;transition:transform .25s;max-width:90%;z-index:9}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:8}
+.sheet.open{display:flex}
+.sheet .in{background:var(--card);width:100%;max-width:520px;margin:0 auto;border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet h2{margin:0 0 4px;font-size:18px}
+.sheet p{color:var(--mut);font-size:13px;margin:0 0 14px;line-height:1.45}
+.cfg{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.cfg b{display:block;margin-bottom:8px}
+.cfg label{display:block;font-size:12px;color:var(--mut);margin:6px 0 4px}
+.cfg input,.cfg select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:15px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{padding:12px;border-radius:12px;border:none;background:var(--acc);color:#06121f;font-weight:600;font-size:15px;cursor:pointer;width:100%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.smallbtn{margin-top:8px;padding:9px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:13px;width:100%;cursor:pointer}
+.demo{margin:4px 16px 0;padding:10px 12px;border-radius:12px;background:rgba(255,138,76,.12);color:#ffc29e;font-size:12.5px;line-height:1.4}
+.hint{text-align:center;color:var(--mut);font-size:12.5px;margin:10px 16px 0}
+.flash{animation:fl .35s}@keyframes fl{0%{box-shadow:0 0 0 0 rgba(76,195,255,.7)}100%{box-shadow:0 0 0 14px rgba(76,195,255,0)}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Mes Clims</h1><div class="sub" id="summary">Nasco · 3 climatiseurs</div></div>
+  <button class="icon-btn" id="openCfg" aria-label="Réglages">⚙︎</button>
+</header>
+<div class="demo" id="noIr" hidden>Émetteur infrarouge non détecté : l'appli fonctionne en mode démo, aucun signal n'est envoyé.</div>
+<div class="rooms" id="rooms"></div>
+
+<div class="panel" id="panel">
+  <div class="top"><div class="t" id="roomTitle">Chambre</div><div class="conn" id="proto">GREE</div></div>
+  <div id="ctl">
+    <div class="dial">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#253252" stroke-width="6" stroke-dasharray="207.3 276.5" stroke-linecap="round"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="6" stroke-dasharray="0 276.5" stroke-linecap="round"/></svg>
+      <div class="val"><div class="deg"><span id="temp">24</span><small>°C</small></div><div class="lbl" id="modeLbl">Froid</div></div>
+    </div>
+    <div class="tempctl"><button class="round" id="minus" aria-label="Moins">−</button><button class="round" id="plus" aria-label="Plus">+</button></div>
+  </div>
+  <button class="power" id="power">⏻ <span id="powerTxt">Allumer</span></button>
+  <div id="opts">
+    <div class="sec"><h3>Mode</h3><div class="chips" id="modes"></div></div>
+    <div class="sec"><h3>Ventilation</h3><div class="chips" id="fans"></div></div>
+    <div class="sec"><h3>Options</h3>
+      <div class="toggles">
+        <div class="tg"><div class="l">💡<div>Lumière de la clim<small>Éteint l'afficheur et les voyants</small></div></div><button class="sw" id="light" aria-label="Lumière"></button></div>
+        <div class="tg"><div class="l">↕︎<div>Balayage (swing)<small>Volet qui oscille</small></div></div><button class="sw" id="swing" aria-label="Balayage"></button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="hint">Pointez le haut du téléphone vers le climatiseur</div>
+
+<div class="sheet" id="sheet"><div class="in">
+  <h2>Réglages</h2>
+  <p>Choisissez le protocole de chaque climatiseur. Commencez par <b>GREE</b>. Pointez le téléphone vers la clim et touchez « Tester » : si elle bipe et s'allume, c'est le bon. Sinon essayez MIDEA, puis TCL112AC, COOLIX, ELECTRA_AC.</p>
+  <div id="cfgList"></div>
+  <div class="row" style="margin-top:6px"><button class="btn ghost" id="closeCfg">Fermer</button><button class="btn" id="saveCfg">Enregistrer</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="ircodes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
